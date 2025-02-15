@@ -13,11 +13,11 @@ cat <<EOF > gitlab-values.yaml
 global:
   hosts:
     domain: example.com
-  ingress:
-    configureCertmanager: false
     tls:
       enabled: false  
     https: false
+  ingress:
+    configureCertmanager: false
 certmanager-issuer:
   email: your-email@example.com
 EOF
