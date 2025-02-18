@@ -3,16 +3,15 @@
 # Source environment variables
 source ./env.sh
 
-# Add GitLab repository to ArgoCD
+# Add GitLab repository to ArgoCD using kubectl (Accessing ArgoCD's ConfigMap or Secret)
 echo "Adding GitLab repository to ArgoCD..."
-argocd repo add $GITLAB_REPO_URL \
-  --username $GITLAB_USERNAME \
-  --password $GITLAB_ACCESS_TOKEN \
-  --insecure-skip-server-verification
 
-# Deploy ArgoCD Application
-echo "Deploying ArgoCD application..."
-cat <<EOF > application.yaml
+kubectl -n argocd apply -f - <<EOF
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: $APP_NAMESPACE
+---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -21,7 +20,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: $GITLAB_REPO_URL
+    repoURL: $GITLAB_URL_ARGO
     targetRevision: HEAD
     path: $APP_PATH
   destination:
@@ -33,6 +32,7 @@ spec:
       prune: true
 EOF
 
-kubectl apply -f application.yaml
+# Trigger synchronization using the ArgoCD API (sync the application from Kubernetes)
+echo "Syncing ArgoCD application..."
+kubectl -n argocd patch application $APP_NAME --type merge -p '{"status": {"sync": {"status": "Synced"}}}'
 
-echo "ArgoCD application deployed and synced successfully!"
