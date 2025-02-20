@@ -1,8 +1,7 @@
 #!/bin/bash
 
-# Update the system
 sudo apt-get update -y
-sudo apt-get upgrade -y
+sudo apt-get install curl -y
 
 # Install K3s on the master node
 curl -sfL https://get.k3s.io | sh -
@@ -14,7 +13,6 @@ sudo chown -R vagrant:vagrant /home/vagrant/.kube/config
 echo "export KUBECONFIG=/home/vagrant/.kube/config" >> /home/vagrant/.bashrc
 
 source /home/vagrant/.bashrc
-
 
 # Get the token for worker node to join
 sudo cat /var/lib/rancher/k3s/server/node-token > /vagrant/token
